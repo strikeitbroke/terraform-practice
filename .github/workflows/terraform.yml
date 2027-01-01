@@ -44,7 +44,7 @@ jobs:
       - run: terraform fmt -check -recursive ../..
       - run: terraform validate
       - run: terraform plan -input=false
-        if: github.event_name == "pull_request"
+        if: github.event_name == 'pull_request'
 
       - run: terraform apply -input=false -auto-approve
-        if: github.event_name == "push"
+        if: github.event_name == 'push'
