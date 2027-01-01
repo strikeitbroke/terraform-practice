@@ -5,13 +5,13 @@ on:
     paths:
       - "create_vpc/environments/dev/**"
       - "create_vpc/modules/**"
-      - "create_vpc/.github/workflows/terraform.yml"
+      - ".github/workflows/terraform.yml"
   push:
     branches: [main]
     paths:
       - "create_vpc/environments/dev/**"
       - "create_vpc/modules/**"
-      - "create_vpc/.github/workflows/terraform.yml"
+      - ".github/workflows/terraform.yml"
 
 permissions:
   id-token: write # lets the job ask GitHub for an OIDC token
