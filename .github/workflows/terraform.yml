@@ -1,0 +1,50 @@
+name: terraform-dev
+
+on:
+  pull_request:
+    paths:
+      - "create_vpc/environments/dev/**"
+      - "create_vpc/modules/**"
+      - "create_vpc/.github/workflows/terraform.yml"
+  push:
+    branches: [main]
+    paths:
+      - "create_vpc/environments/dev/**"
+      - "create_vpc/modules/**"
+      - "create_vpc/.github/workflows/terraform.yml"
+
+permissions:
+  id-token: write # lets the job ask GitHub for an OIDC token
+  contents: read # lets the job read (check out) your code
+
+concurrency:
+  group: terraform-dev
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "create_vpc/environments/dev"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::390403880719:role/github-action
+          aws-region: us-east-2
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.16.1
+
+      - run: terraform init -input=false
+      - run: terraform fmt -check -recursive ../..
+      - run: terraform validate
+      - run: terraform plan -input=false
+        if: github.event_name == "pull_request"
+
+      - run: terraform apply -input=false -auto-approve
+        if: github.event_name == "push"
