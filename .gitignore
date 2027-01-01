@@ -1,0 +1,17 @@
+create_bucket/
+create_user/
+# Downloaded providers and modules
+.terraform/
+
+# State files and backups
+*.tfstate
+*.tfstate.*
+
+# Saved plan files
+tfplan
+*.tfplan
+
+# Crash logs
+crash.log
+crash.*.log
+
