@@ -1,0 +1,71 @@
+name: terraform-prod
+
+on:
+  pull_request:
+    paths:
+      - "create_vpc/environments/prod/**"
+      - "create_vpc/modules/**"
+      - ".github/workflows/terraform-prod.yml"
+  push:
+    branches: [main]
+    paths:
+      - "create_vpc/environments/prod/**"
+      - "create_vpc/modules/**"
+      - ".github/workflows/terraform-prod.yml"
+
+permissions:
+  id-token: write # lets the job ask GitHub for an OIDC token
+  contents: read # lets the job read (check out) your code
+
+concurrency:
+  group: terraform-prod
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "create_vpc/environments/prod"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::390403880719:role/github-action
+          aws-region: us-east-2
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.16.1
+
+      - run: terraform init -input=false
+      - run: terraform fmt -check -recursive ../..
+      - run: terraform validate
+      - run: terraform plan -input=false
+
+  apply:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: prod
+    defaults:
+      run:
+        working-directory: "create_vpc/environments/prod"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::390403880719:role/github-action
+          aws-region: us-east-2
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.16.1
+
+      - run: terraform init -input=false
+      - run: terraform fmt -check -recursive ../..
+      - run: terraform apply -input=false -auto-approve
