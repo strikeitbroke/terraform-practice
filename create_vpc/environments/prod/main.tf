@@ -28,6 +28,6 @@ module "server" {
   source    = "../../modules/server"
   subnet_id = module.vpc.subnet_ids[0]
   vpc_id    = module.vpc.vpc_id
-  message   = "Hello world from PROD"
+  message   = "Hello world from PROD !!"
   name      = "learner-prod"
 }
